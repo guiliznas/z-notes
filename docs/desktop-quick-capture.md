@@ -19,7 +19,7 @@ Plugins tradicionais de atalho global em frameworks desktop (como `tauri-plugin-
 
 | Abordagem | Funcionamento no Wayland | Funcionamento no X11 | Consumo de Recursos | Confiabilidade / UX |
 | :--- | :--- | :--- | :--- | :--- |
-| **Atalho do Sistema + Deep Link (`xdg-open znotes://capture`)** | **100% Funcional** (nativo do compositor) | **100% Funcional** | Zero overhead em segundo plano | **Recomendada:** foco instantâneo (< 1 s) e flexibilidade total de teclas para o usuário |
+| **Atalho do Sistema + Deep Link (`xdg-open znotes://capture`)** | Funcional em GNOME Wayland (testado) | **100% Funcional** | Zero overhead em segundo plano | **Recomendada:** foco por atalho do sistema; foco por token do GNOME não confirmado em testes |
 | **Ícone de Bandeja (System Tray)** | Suportado (via SNI / libappindicator) | Suportado | Baixo | Bom complemento para mouse, mas não atende a captura instantânea com as mãos no teclado |
 | **Janelinha Flutuante Mínima (2ª Janela Tauri)** | Limitada (Wayland não permite janelas posicionarem-se livremente sem `wlr-layer-shell`) | Funcional | Médio (2 webviews simultâneos) | Complexidade desnecessária de sincronização de estado e incompatibilidade com GNOME Wayland |
 | **Plugin de Atalho Global** | **Falha/Inoperante** | Funcional | Baixo | Rejeitada devido à incompatibilidade inerente com Wayland |
@@ -27,7 +27,7 @@ Plugins tradicionais de atalho global em frameworks desktop (como `tauri-plugin-
 ### Comportamento de Foco no Wayland (Focus Stealing Prevention)
 
 Ao disparar um comando a partir de um atalho do próprio desktop:
-- **XDG Activation Protocol (`xdg_activation_v1`):** O compositor (GNOME Mutter ou KDE KWin) gera um token de ativação ao detectar a tecla de atalho e o repassa ao processo lançado via `xdg-open`.
+- **XDG Activation Protocol (`xdg_activation_v1`):** O compositor (GNOME Mutter ou KDE KWin) gera um token de ativação ao detectar a tecla de atalho e o repassa ao processo lançado via `xdg-open`; o foco por esse token não foi confirmado em testes no GNOME Wayland.
 - **Single Instance no Tauri:** O plugin `tauri-plugin-single-instance` (compilado com a feature `deep-link`) intercepta a invocação do segundo processo (`z-notes znotes://capture`), repassa a URL para a instância já aberta e executa na janela principal:
   ```rust
   if let Some(window) = app.get_webview_window("main") {
@@ -36,7 +36,7 @@ Ao disparar um comando a partir de um atalho do próprio desktop:
       let _ = window.set_focus();
   }
   ```
-- **Resultado:** A janela ativa-se imediatamente para o primeiro plano, e o frontend navega para `/inbox` focando o campo de texto do composer em menos de 1 segundo.
+- **Resultado:** A janela é trazida para o primeiro plano (unminimize/show/set_focus); o foco por token do GNOME não foi confirmado em testes em Wayland.
 
 ---
 
@@ -93,11 +93,15 @@ Assim como no Web Share Target, o deep link `znotes://capture?text=...` **apenas
    - **Atalho:** Pressione a combinação desejada (sugestão: `Ctrl + Alt + C` ou `Super + Alt + N`).
 6. Clique em **Adicionar**.
 
-Pronto! Ao pressionar a combinação de teclas de qualquer lugar do sistema, a janela do z-notes virá para a frente com o composer do Inbox em foco.
+Ao pressionar a combinação de teclas de qualquer lugar do sistema, o z-notes tenta trazer a janela para a frente com o composer do Inbox; o foco por token do GNOME não foi confirmado em testes.
+
+> **Observação:** Testes realizados em GNOME Wayland. KDE Plasma, pacote `.deb` e AppImage não foram testados.
 
 ---
 
 ### KDE Plasma 5 e 6 (Kubuntu, Fedora KDE, openSUSE)
+
+> **Observação:** KDE Plasma não foi testado.
 
 1. Abra as **Configurações do Sistema** (*System Settings*).
 2. Acesse **Atalhos** (*Shortcuts*) → **Atalhos personalizados** (*Custom Shortcuts* ou *Command/URL*).

@@ -8,6 +8,8 @@ pub fn run() {
         // chegam na instância já rodando em vez de abrir uma segunda janela.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
+                #[cfg(target_os = "linux")]
+                let _ = window.hide();
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
