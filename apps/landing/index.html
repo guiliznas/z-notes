@@ -1,68 +1,1822 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>z-notes — notas em markdown, simples e suas</title>
-<meta name="description" content="App de notas pessoal em três colunas, com editor markdown, busca instantânea, funciona offline e guarda cada nota como arquivo .md.">
-<meta name="color-scheme" content="light dark">
-<style>
-:root{--bg:#f5f5f0;--surface:#fff;--text:#263238;--muted:#546e7a;--border:#e3e9ec;--accent:#ffc107;--soft:#fff4cf;--side:#eef1f2}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--surface:#37474f;--text:#eceff1;--muted:#b0bec5;--border:#414144;--soft:#4a4120;--side:#28282a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:inherit}
-.w{max-width:960px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.logo{font-weight:700;font-size:1.2rem;text-decoration:none}
-.btn{display:inline-block;background:var(--accent);color:#263238;font-weight:600;padding:12px 24px;border-radius:10px;text-decoration:none}
-.btn:hover{filter:brightness(.95)}
-.btn:focus-visible,a:focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.hero{text-align:center;padding:56px 0 40px}
-h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:0 0 16px}
-.hero p{color:var(--muted);max-width:560px;margin:0 auto 28px;font-size:1.15rem}
-.mock{display:grid;grid-template-columns:1fr 1.4fr 2.4fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:20px 0 56px;text-align:left;font-size:.9rem;box-shadow:0 8px 30px rgba(0,0,0,.08)}
-.mock>div{padding:16px;min-height:220px}
-.mock .a{background:var(--side)}.mock .b{border-left:1px solid var(--border);border-right:1px solid var(--border)}
-.mock small{color:var(--muted);display:block}
-.mock .on{background:var(--soft);border-radius:8px;padding:6px 8px;margin:6px -8px}
-.mock h3{margin:0 0 8px}
-.mock p{margin:4px 0;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding-bottom:56px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
-.card h2{font-size:1.05rem;margin:0 0 6px}.card p{margin:0;color:var(--muted);font-size:.95rem}
-.cta{text-align:center;padding:24px 0 64px}
-footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font-size:.9rem;text-align:center}
-@media(max-width:640px){.mock{grid-template-columns:1fr 2fr}.mock .a{display:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>z-notes — App de notas em markdown simples, offline e sem lock-in</title>
+  <meta name="description" content="App simples de notas, tarefas e inbox em markdown. Sem setup complicado, funciona offline, espelha cada nota em arquivo .md e permite exportar tudo em .zip.">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://notes.o.ziltro.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="z-notes — Notas em markdown simples, offline e sem lock-in">
+  <meta property="og:description" content="Escreva sem distrações e sem setup complicado. Suas notas em arquivos .md comuns, com busca instantânea, modo offline e exportação fácil.">
+  <meta property="og:url" content="https://notes.o.ziltro.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="z-notes — App de notas em markdown sem lock-in">
+  <meta name="twitter:description" content="Notas, tarefas e inbox em texto puro. Sem plugins para configurar e com exportação livre em .md e .zip.">
+  <link rel="preload" href="./fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "z-notes",
+          "applicationCategory": "ProductivityApplication",
+          "operatingSystem": "Web, Android, Linux",
+          "inLanguage": "pt-BR",
+          "url": "https://notes.o.ziltro.dev/",
+          "codeRepository": "https://github.com/guiliznas/z-notes",
+          "description": "App de notas pessoais em três colunas com editor markdown, tarefas, inbox, busca full-text (SQLite FTS5), funcionamento offline e espelho contínuo em arquivos .md.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "BRL"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "O z-notes prende minhas notas em um formato fechado?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Não. Cada nota é espelhada em um arquivo Markdown (.md) comum com frontmatter, e você pode exportar todo o seu acervo em .zip a qualquer momento."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Preciso configurar servidor ou plugins para começar?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Não. Você pode entrar direto no app hospedado com sua conta Google sem instalar nada, ou rodar via Docker no seu próprio servidor se preferir."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "O z-notes funciona sem internet?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sim. O cache local em IndexedDB permite ler e editar notas offline; as alterações ficam em fila e sincronizam automaticamente quando a conexão retorna."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Posso usar minhas notas com Git, scripts ou IA?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sim. Como as notas são espelhadas em arquivos .md organizados por pasta, você pode versionar com Git, sincronizar com rsync ou apontar ferramentas de IA diretamente para a pasta."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+  <style>
+    @font-face {
+      font-family: "Albert Sans";
+      src: url("./fonts/albert-sans-latin.woff2") format("woff2");
+      font-weight: 600 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Commissioner";
+      src: url("./fonts/commissioner-latin.woff2") format("woff2");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Spline Sans Mono";
+      src: url("./fonts/spline-sans-mono-latin.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      /* Cores da marca e semânticas (modo claro) */
+      --amber-accent: #ffc107;
+      --on-amber-accent: #263238;
+      --teal-icon: #0096a7;
+      --on-teal-icon: #212121;
+      --bg: #f5f5f0;
+      --on-bg: #263238;
+      --surface: #ffffff;
+      --on-surface: #263238;
+      --surface-container: #eef1f2;
+      --on-surface-container: #263238;
+      --surface-container-high: #dde5e9;
+      --on-surface-container-high: #263238;
+      --surface-hover: #e1e8eb;
+      --primary: #263238;
+      --on-primary: #ffffff;
+      --muted: #546e7a;
+      --border: #e3e9ec;
+      --accent-soft: #fff4cf;
+      --on-accent-soft: #263238;
+      --danger: #e53935;
+      --on-danger: #101010;
+      --priority-high-bg: #fdecea;
+      --priority-high-fg: #b71c1c;
+      --priority-med-bg: #fff4cf;
+      --priority-med-fg: #7a5600;
+      --priority-low-bg: #e3eaed;
+      --priority-low-fg: #37474f;
+      --brand-badge-bg: var(--primary);
+      --brand-badge-border: transparent;
+      --shadow-elevated: 0 8px 30px rgba(38, 50, 56, 0.08);
+      --shadow-tab: 0 1px 2px rgba(38, 50, 56, 0.08);
+
+      /* Tipografia */
+      --font-display: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-body: "Commissioner", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Raios */
+      --radius-sm: 4px;
+      --radius-default: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-xl: 14px;
+      --radius-full: 9999px;
+
+      /* Espaçamento */
+      --gutter-xs: 4px;
+      --gutter-sm: 8px;
+      --gutter-md: 16px;
+      --gutter-lg: 24px;
+      --gutter-xl: 32px;
+      --section: 56px;
+      --page-margin: 20px;
+
+      /* Movimento */
+      --motion-state: 120ms ease-out;
+
+      /* Prévia do app (cores do app) */
+      --preview-panel: var(--surface);
+      --preview-card: var(--surface);
+      --preview-sidebar: var(--surface-container);
+
+      /* Card Zero lock-in */
+      --freedom-bg: var(--surface);
+      --freedom-border: var(--border);
+      --freedom-code-bg: var(--surface-container);
+      --freedom-inline-code-bg: var(--surface-container);
+      --freedom-check: var(--teal-icon);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --on-bg: #eceff1;
+        --surface: #37474f;
+        --on-surface: #eceff1;
+        --surface-container: #28282a;
+        --on-surface-container: #eceff1;
+        --surface-container-high: #2e383e;
+        --on-surface-container-high: #eceff1;
+        --surface-hover: #3a3a3d;
+        --primary: #eceff1;
+        --on-primary: #1c1c1e;
+        --muted: #b0bec5;
+        --border: #414144;
+        --accent-soft: #4a4120;
+        --on-accent-soft: #eceff1;
+        --danger: #ef5350;
+        --on-danger: #1c1c1e;
+        --priority-high-bg: #4d2b2b;
+        --priority-high-fg: #ff9e94;
+        --priority-med-bg: #4a4120;
+        --priority-med-fg: #ffd54f;
+        --priority-low-bg: #454548;
+        --priority-low-fg: #cfd8dc;
+        --brand-badge-bg: var(--surface-container);
+        --brand-badge-border: var(--border);
+        --shadow-elevated: 0 8px 30px rgba(0, 0, 0, 0.28);
+        --shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.24);
+        --preview-panel: #303032;
+        --preview-card: #38383b;
+        --preview-sidebar: #28282a;
+        --freedom-bg: #28282a;
+        --freedom-border: #414144;
+        --freedom-code-bg: #1c1c1e;
+        --freedom-inline-code-bg: #2e383e;
+        --freedom-check: var(--amber-accent);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      color: var(--on-bg);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1, h2, h3, p, dl, dt, dd, pre {
+      margin: 0;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: currentColor;
+      vertical-align: middle;
+    }
+
+    .icon-md {
+      width: 20px;
+      height: 20px;
+    }
+
+    .icon-muted {
+      color: var(--muted);
+    }
+
+    .icon-teal {
+      color: var(--teal-icon);
+    }
+
+    .icon-amber {
+      color: var(--amber-accent);
+    }
+
+    .inline-code {
+      font-size: 14px;
+      line-height: 21px;
+      background-color: var(--surface-container);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1px 6px;
+    }
+
+    /* Foco visível acessível */
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Botão primário */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--gutter-sm);
+      background-color: var(--amber-accent);
+      color: var(--on-amber-accent);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      padding: 10px 24px;
+      border-radius: var(--radius-md);
+      transition: filter var(--motion-state), transform var(--motion-state);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary-lg {
+      padding: 14px 32px;
+    }
+
+    /* Container principal */
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding-left: var(--gutter-lg);
+      padding-right: var(--gutter-lg);
+    }
+
+    /* Header */
+    .site-header {
+      padding-top: var(--gutter-lg);
+      padding-bottom: var(--gutter-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-md);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+      border-radius: var(--radius-default);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-default);
+      background-color: var(--brand-badge-bg);
+      border: 1px solid var(--brand-badge-border);
+      color: var(--amber-accent);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 28px;
+      color: var(--on-bg);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-xl);
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--muted);
+      transition: color var(--motion-state);
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-link:hover {
+      color: var(--on-bg);
+    }
+
+    .nav-cta {
+      padding: 8px 24px;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: var(--gutter-xl);
+      padding-bottom: var(--gutter-xl);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gutter-lg);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 54px;
+      letter-spacing: -0.5px;
+      color: var(--on-bg);
+      max-width: 768px;
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      font-size: 17px;
+      line-height: 27px;
+      color: var(--muted);
+      max-width: 672px;
+      text-wrap: pretty;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--gutter-lg);
+      padding-top: var(--gutter-xs);
+    }
+
+    .hero-secondary-link {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color var(--motion-state);
+      border-radius: var(--radius-sm);
+    }
+
+    .hero-secondary-link:hover {
+      color: var(--on-bg);
+    }
+
+    /* Preview interativo do produto */
+    .preview-section {
+      padding-bottom: var(--section);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gutter-md);
+    }
+
+    .tablist {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gutter-xs);
+      background-color: var(--surface-container);
+      padding: var(--gutter-xs);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background-color: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      padding: var(--gutter-sm) var(--gutter-lg);
+      border-radius: var(--radius-default);
+      cursor: pointer;
+      transition: color var(--motion-state), background-color var(--motion-state);
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--surface);
+      color: var(--on-surface);
+      box-shadow: var(--shadow-tab);
+    }
+
+    .preview-frame {
+      width: 100%;
+      background-color: var(--preview-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .preview-frame[hidden] {
+      display: none;
+    }
+
+    .preview-grid-notes {
+      display: grid;
+      grid-template-columns: 3fr 4fr 5fr;
+      min-height: 340px;
+    }
+
+    .preview-grid-split {
+      display: grid;
+      grid-template-columns: 3fr 9fr;
+      min-height: 340px;
+    }
+
+    .preview-sidebar {
+      background-color: var(--preview-sidebar);
+      border-right: 1px solid var(--border);
+      padding: var(--gutter-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+    }
+
+    .preview-sidebar-label {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 var(--gutter-sm) var(--gutter-xs);
+    }
+
+    .sidebar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      padding: var(--gutter-sm);
+      border-radius: var(--radius-default);
+      color: var(--on-surface-container);
+      font-size: 15px;
+      line-height: 24px;
+    }
+
+    .sidebar-row-start {
+      justify-content: flex-start;
+    }
+
+    .sidebar-row.is-active {
+      background-color: var(--accent-soft);
+      color: var(--on-accent-soft);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    .sidebar-row-label {
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .sidebar-row.is-active .count-badge {
+      color: var(--on-accent-soft);
+    }
+
+    .preview-list {
+      border-right: 1px solid var(--border);
+      padding: var(--gutter-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+      background-color: var(--surface-container);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-default);
+      padding: 6px var(--gutter-sm);
+      margin-bottom: var(--gutter-xs);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+
+    .note-card {
+      padding: var(--gutter-sm);
+      border-radius: var(--radius-default);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+    }
+
+    .note-card-bordered {
+      border-bottom: 1px solid var(--border);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .note-card.is-active {
+      background-color: var(--accent-soft);
+      color: var(--on-accent-soft);
+    }
+
+    .note-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+    }
+
+    .note-card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--on-surface);
+    }
+
+    .note-card.is-active .note-card-title,
+    .note-card.is-active .note-card-date,
+    .note-card.is-active .note-card-excerpt {
+      color: var(--on-accent-soft);
+    }
+
+    .note-card-date {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .note-card-date-primary {
+      color: var(--primary);
+    }
+
+    .note-card-excerpt {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+
+    .preview-editor {
+      padding: var(--gutter-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--gutter-md);
+    }
+
+    .editor-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-sm);
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--gutter-sm);
+    }
+
+    .mono-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .meta-status {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .editor-h3 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 30px;
+      letter-spacing: -0.2px;
+      color: var(--on-surface);
+      padding-top: var(--gutter-xs);
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+      color: var(--on-surface);
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+    }
+
+    .checklist-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .editor-copy {
+      color: var(--muted);
+      padding-top: var(--gutter-xs);
+    }
+
+    .editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      border-top: 1px solid var(--border);
+      padding-top: var(--gutter-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--muted);
+    }
+
+    /* Painel Tarefas */
+    .tasks-pane {
+      padding: var(--gutter-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-md);
+    }
+
+    .tasks-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--gutter-sm);
+    }
+
+    .pane-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 28px;
+      color: var(--on-surface);
+    }
+
+    .pane-note {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--muted);
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-sm);
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      padding: var(--gutter-md);
+      border-radius: var(--radius-default);
+      border: 1px solid var(--border);
+      background-color: var(--preview-card);
+    }
+
+    .task-item-highlighted {
+      background-color: var(--preview-card);
+    }
+
+    .task-label {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+      color: var(--on-surface);
+    }
+
+    .priority-pill {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      letter-spacing: 0.2px;
+      padding: 2px var(--gutter-sm);
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+
+    .priority-high {
+      background-color: var(--priority-high-bg);
+      color: var(--priority-high-fg);
+    }
+
+    .priority-med {
+      background-color: var(--priority-med-bg);
+      color: var(--priority-med-fg);
+    }
+
+    .priority-low {
+      background-color: var(--priority-low-bg);
+      color: var(--priority-low-fg);
+    }
+
+    /* Painel Inbox */
+    .inbox-pane {
+      padding: var(--gutter-lg);
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--gutter-md);
+    }
+
+    .inbox-items {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-sm);
+    }
+
+    .inbox-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gutter-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-md);
+    }
+
+    .inbox-card-text {
+      color: var(--on-surface);
+    }
+
+    .inbox-card-meta {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .inbox-card-action {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .inbox-composer {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gutter-sm) var(--gutter-sm) var(--gutter-sm) var(--gutter-md);
+    }
+
+    .inbox-placeholder {
+      flex: 1;
+      color: var(--muted);
+    }
+
+    .inbox-send-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-default);
+      background-color: var(--amber-accent);
+      color: var(--on-amber-accent);
+      flex-shrink: 0;
+    }
+
+    /* Seção Editorial 1: Fluxo */
+    .editorial-split {
+      padding-top: var(--section);
+      padding-bottom: var(--section);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: var(--gutter-xl);
+      align-items: start;
+    }
+
+    .editorial-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-md);
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 42px;
+      letter-spacing: -0.3px;
+      color: var(--on-bg);
+      text-wrap: balance;
+    }
+
+    .section-lead {
+      font-size: 17px;
+      line-height: 27px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .feature-list {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feature-row {
+      padding-top: var(--gutter-lg);
+      padding-bottom: var(--gutter-lg);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--gutter-lg);
+    }
+
+    .feature-row + .feature-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--on-surface);
+      width: 192px;
+      flex-shrink: 0;
+    }
+
+    .feature-desc {
+      flex: 1;
+      color: var(--muted);
+    }
+
+    /* Seção Editorial 2: Zero lock-in */
+    .freedom-section {
+      padding-bottom: var(--section);
+    }
+
+    .freedom-card {
+      background-color: var(--freedom-bg);
+      border: 1px solid var(--freedom-border);
+      border-radius: var(--radius-xl);
+      padding: var(--gutter-xl);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter-xl);
+      align-items: center;
+    }
+
+    .freedom-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-md);
+    }
+
+    .freedom-copy .section-heading {
+      color: var(--on-surface);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+      padding-top: var(--gutter-xs);
+      color: var(--on-surface);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: var(--gutter-sm);
+    }
+
+    .freedom-card .inline-code {
+      background-color: var(--freedom-inline-code-bg);
+    }
+
+    .freedom-card .icon-teal {
+      color: var(--freedom-check);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .icon-line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .code-box {
+      background-color: var(--freedom-code-bg);
+      border: 1px solid var(--freedom-border);
+      border-radius: var(--radius-lg);
+      padding: var(--gutter-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-sm);
+      min-width: 0;
+    }
+
+    .code-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-sm);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--gutter-xs);
+    }
+
+    .code-box-tag {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .code-pre {
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--on-surface-container);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+
+    /* Seção Editorial 3: 3 pilares (somente desktop — decisão do Guilherme) */
+    .pillars-section {
+      padding-bottom: var(--section);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gutter-xl);
+    }
+
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+    }
+
+    .pillar-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--on-bg);
+    }
+
+    .pillar-desc {
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    /* Seção Editorial 4: FAQ */
+    .faq-section {
+      padding-top: var(--section);
+      padding-bottom: var(--section);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: var(--gutter-xl);
+      align-items: start;
+    }
+
+    .faq-intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-sm);
+    }
+
+    .faq-lead {
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item {
+      padding-top: var(--gutter-lg);
+      padding-bottom: var(--gutter-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter-xs);
+    }
+
+    .faq-item + .faq-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-q {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--on-surface);
+    }
+
+    .faq-a {
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    /* CTA Final */
+    .final-cta {
+      padding-top: var(--section);
+      padding-bottom: var(--section);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gutter-md);
+    }
+
+    .final-cta .section-lead {
+      max-width: 576px;
+    }
+
+    /* Footer */
+    .site-footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding-top: var(--gutter-lg);
+      padding-bottom: var(--gutter-lg);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gutter-md);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+
+    .footer-link {
+      transition: color var(--motion-state);
+      border-radius: var(--radius-sm);
+    }
+
+    .footer-link:hover {
+      color: var(--on-bg);
+    }
+
+    /* Responsivo — tablet e mobile (320px a 767px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .editorial-split,
+      .freedom-card {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-grid-notes {
+        grid-template-columns: 4fr 5fr 6fr;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container {
+        padding-left: var(--page-margin);
+        padding-right: var(--page-margin);
+      }
+
+      .site-header {
+        padding-top: var(--gutter-md);
+        padding-bottom: var(--gutter-md);
+      }
+
+      .brand-badge {
+        width: 32px;
+        height: 32px;
+      }
+
+      .site-nav {
+        gap: 0;
+      }
+
+      .site-nav .nav-link {
+        display: none;
+      }
+
+      .nav-cta {
+        padding: var(--gutter-sm) var(--gutter-md);
+      }
+
+      .hero {
+        padding-top: var(--gutter-md);
+        padding-bottom: var(--gutter-lg);
+        gap: var(--gutter-md);
+      }
+
+      .hero-title {
+        font-size: 32px;
+        line-height: 38px;
+        letter-spacing: -0.25px;
+      }
+
+      .hero-subtitle {
+        font-size: 15px;
+        line-height: 24px;
+      }
+
+      .hero-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: var(--gutter-sm);
+      }
+
+      .hero-actions .btn-primary,
+      .final-cta .btn-primary {
+        width: 100%;
+      }
+
+      .preview-section {
+        padding-bottom: var(--gutter-xl);
+      }
+
+      .tablist {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .tab-btn {
+        padding: var(--gutter-sm);
+        text-align: center;
+      }
+
+      .preview-grid-notes,
+      .preview-grid-split {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      .preview-sidebar,
+      .preview-list {
+        display: none;
+      }
+
+      .preview-editor,
+      .tasks-pane,
+      .inbox-pane {
+        padding: var(--gutter-md);
+      }
+
+      .editor-h3 {
+        font-size: 20px;
+        line-height: 28px;
+      }
+
+      .inbox-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--gutter-xs);
+      }
+
+      .editorial-split {
+        padding-top: var(--gutter-xl);
+        padding-bottom: var(--gutter-xl);
+        grid-template-columns: 1fr;
+        gap: var(--gutter-lg);
+      }
+
+      .section-heading {
+        font-size: 26px;
+        line-height: 32px;
+        letter-spacing: -0.2px;
+      }
+
+      .section-lead {
+        font-size: 15px;
+        line-height: 24px;
+      }
+
+      .feature-row {
+        padding-top: var(--gutter-md);
+        padding-bottom: var(--gutter-md);
+        flex-direction: column;
+        gap: var(--gutter-xs);
+      }
+
+      .feature-title {
+        width: auto;
+      }
+
+      .freedom-section {
+        padding-bottom: var(--gutter-xl);
+      }
+
+      .freedom-card {
+        padding: var(--gutter-lg);
+        grid-template-columns: 1fr;
+        gap: var(--gutter-md);
+      }
+
+      .code-box {
+        padding: var(--gutter-md);
+      }
+
+      /* Seção editorial 3 oculta no mobile (segue mock do Stitch: editorial 2 -> FAQ) */
+      .pillars-section {
+        display: none;
+      }
+
+      .faq-section {
+        padding-top: var(--gutter-xl);
+        padding-bottom: var(--gutter-xl);
+        grid-template-columns: 1fr;
+        gap: var(--gutter-md);
+      }
+
+      .faq-item {
+        padding-top: var(--gutter-md);
+        padding-bottom: var(--gutter-md);
+      }
+
+      .final-cta {
+        padding-top: var(--gutter-xl);
+        padding-bottom: var(--gutter-xl);
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--gutter-xs);
+      }
+
+      .footer-link {
+        text-decoration: underline;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="w">
-<header><a class="logo" href="/">z-notes</a><a class="btn" href="https://notes.o.ziltro.dev">Entrar</a></header>
-<main>
-<section class="hero">
-<h1>Suas notas, em markdown, do seu jeito.</h1>
-<p>Um app de notas limpo, em três colunas, que funciona offline e guarda cada nota como um arquivo <code>.md</code> que você controla.</p>
-<a class="btn" href="https://notes.o.ziltro.dev">Abrir o z-notes</a>
-</section>
-<div class="mock" role="img" aria-label="Ilustração do app: pastas, lista de notas e editor">
-<div class="a"><strong>Pastas</strong><p class="on">Todas as notas</p><p>Fixadas</p><p>Trabalho</p><p>Ideias</p></div>
-<div class="b"><div class="on"><strong>Plano da semana</strong><small>hoje</small></div><div><strong>Receitas</strong><small>ontem</small></div><div><strong>Leituras</strong><small>segunda</small></div></div>
-<div><h3># Plano da semana</h3><p>- [ ] Fechar a proposta</p><p>- [ ] Revisar o backup</p><p>Notas em **markdown**, salvas sozinhas.</p></div>
-</div>
-<section class="grid" aria-label="Recursos">
-<div class="card"><h2>Três colunas</h2><p>Pastas, notas e editor. No tablet e no celular vira navegação simples.</p></div>
-<div class="card"><h2>Editor markdown</h2><p>Texto puro, título é a primeira linha, autosave sem botão salvar.</p></div>
-<div class="card"><h2>Busca instantânea</h2><p>Busca em todo o texto, com destaque do trecho encontrado.</p></div>
-<div class="card"><h2>Funciona offline</h2><p>Leia e escreva sem internet; tudo sincroniza quando voltar.</p></div>
-<div class="card"><h2>Seus arquivos .md</h2><p>Cada nota vira um arquivo markdown, pronto para git, rsync ou uma IA.</p></div>
-<div class="card"><h2>Backup automático</h2><p>Snapshot diário só quando algo muda, com retenção em camadas e restauração assistida.</p></div>
-<div class="card"><h2>Web, Android e Linux</h2><p>Instale como PWA, no Android ou no desktop Linux. Login com Google.</p></div>
-<div class="card"><h2>Fixadas e lixeira</h2><p>Fixe o que importa, arquive e recupere o que apagou.</p></div>
-</section>
-<section class="cta"><h2>Comece a anotar agora</h2><a class="btn" href="https://notes.o.ziltro.dev">Entrar com Google</a></section>
-</main>
-<footer>z-notes · <a href="https://github.com/guiliznas/z-notes">código no GitHub</a></footer>
-</div>
+  <header class="container site-header">
+    <a href="#top" class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg class="icon icon-md" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10h11v2H3v-2zm0-4h11v2H3V6zm0 8h7v2H3v-2zm13.01-1.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z"/>
+        </svg>
+      </span>
+      <span class="brand-name">z-notes</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navegação principal">
+      <a href="#fluxo" class="nav-link">Como funciona</a>
+      <a href="#liberdade" class="nav-link">Zero lock-in</a>
+      <a href="https://github.com/guiliznas/z-notes" class="nav-link">GitHub</a>
+      <a href="https://notes.o.ziltro.dev" class="btn-primary nav-cta">Entrar</a>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">Escreva sem distrações. Sem setup complicado.</h1>
+      <p class="hero-subtitle">
+        Um app simples para suas notas, tarefas e ideias rápidas. Sem plugins para configurar, sem formato proprietário: você abre, anota e seus arquivos <code class="inline-code">.md</code> continuam sempre seus.
+      </p>
+      <div class="hero-actions">
+        <a href="https://notes.o.ziltro.dev" class="btn-primary btn-primary-lg">
+          <svg class="icon icon-md" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>
+          </svg>
+          <span>Entrar com Google</span>
+        </a>
+        <a href="https://github.com/guiliznas/z-notes" class="hero-secondary-link">Código aberto no GitHub</a>
+      </div>
+    </section>
+
+    <!-- Prévia interativa do produto (Notas, Tarefas, Inbox) -->
+    <section class="preview-section" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="sr-only">Prévia dos módulos do z-notes</h2>
+
+      <div role="tablist" aria-label="Módulos do z-notes" class="tablist">
+        <button type="button" role="tab" id="tab-notas" aria-selected="true" aria-controls="panel-notas" tabindex="0" class="tab-btn">Notas</button>
+        <button type="button" role="tab" id="tab-tarefas" aria-selected="false" aria-controls="panel-tarefas" tabindex="-1" class="tab-btn">Tarefas</button>
+        <button type="button" role="tab" id="tab-inbox" aria-selected="false" aria-controls="panel-inbox" tabindex="-1" class="tab-btn">Inbox</button>
+      </div>
+
+      <!-- Painel: Notas (visível por padrão mesmo sem JS) -->
+      <div role="tabpanel" id="panel-notas" aria-labelledby="tab-notas" tabindex="0" class="preview-frame">
+        <div class="preview-grid-notes">
+          <aside class="preview-sidebar" aria-label="Pastas de exemplo">
+            <span class="preview-sidebar-label">Pastas</span>
+            <div class="sidebar-row is-active">
+              <span class="sidebar-row-label">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+                <span>Todas as notas</span>
+              </span>
+              <span class="count-badge">24</span>
+            </div>
+            <div class="sidebar-row">
+              <span class="sidebar-row-label">
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v5l2 3v2H7v-2l2-3z"/><path d="M12 14v7"/></svg>
+                <span>Fixadas</span>
+              </span>
+              <span class="count-badge">3</span>
+            </div>
+            <div class="sidebar-row">
+              <span class="sidebar-row-label">
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+                <span>Trabalho</span>
+              </span>
+              <span class="count-badge">11</span>
+            </div>
+            <div class="sidebar-row">
+              <span class="sidebar-row-label">
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                <span>Ideias</span>
+              </span>
+              <span class="count-badge">7</span>
+            </div>
+          </aside>
+
+          <div class="preview-list">
+            <div class="search-box">
+              <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              <span>Buscar em todas as notas...</span>
+            </div>
+
+            <div class="note-card is-active">
+              <div class="note-card-head">
+                <span class="note-card-title">Plano da semana</span>
+                <span class="note-card-date">hoje</span>
+              </div>
+              <p class="note-card-excerpt">Fechar a proposta e revisar backup...</p>
+            </div>
+
+            <div class="note-card note-card-bordered">
+              <div class="note-card-head">
+                <span class="note-card-title">Notas de reunião</span>
+                <span class="note-card-date note-card-date-primary">ontem</span>
+              </div>
+              <p class="note-card-excerpt">Decisões da entrega de sexta...</p>
+            </div>
+
+            <div class="note-card">
+              <div class="note-card-head">
+                <span class="note-card-title">Leituras e referências</span>
+                <span class="note-card-date">segunda</span>
+              </div>
+              <p class="note-card-excerpt">Artigos sobre texto puro e longevidade...</p>
+            </div>
+          </div>
+
+          <div class="preview-editor">
+            <div class="editor-top">
+              <div class="editor-meta">
+                <span class="mono-path">Trabalho/plano-da-semana.md</span>
+                <span class="meta-status">Salvo</span>
+              </div>
+              <h3 class="editor-h3"># Plano da semana</h3>
+              <div class="checklist">
+                <div class="checklist-row">
+                  <svg class="icon icon-amber" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                  <span class="checklist-done">Fechar a proposta</span>
+                </div>
+                <div class="checklist-row">
+                  <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                  <span>Exportar backup mensal</span>
+                </div>
+              </div>
+              <p class="editor-copy">Escreva em texto puro, sem barra de ferramentas pesada. Tudo salvo automaticamente.</p>
+            </div>
+            <div class="editor-footer">
+              <span>Offline pronto · Busca FTS5</span>
+              <span>Markdown</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel: Tarefas -->
+      <div role="tabpanel" id="panel-tarefas" aria-labelledby="tab-tarefas" tabindex="0" hidden class="preview-frame">
+        <div class="preview-grid-split">
+          <aside class="preview-sidebar" aria-label="Visões de tarefas">
+            <span class="preview-sidebar-label">Visão</span>
+            <div class="sidebar-row is-active">
+              <span>Pendentes</span>
+              <span class="count-badge">6</span>
+            </div>
+            <div class="sidebar-row">
+              <span>Hoje</span>
+              <span class="count-badge">2</span>
+            </div>
+            <div class="sidebar-row">
+              <span>Concluídas</span>
+              <span class="count-badge">18</span>
+            </div>
+          </aside>
+          <div class="tasks-pane">
+            <div class="tasks-head">
+              <h3 class="pane-title">Tarefas pendentes</h3>
+              <span class="pane-note">Sem quadros complexos</span>
+            </div>
+            <div class="tasks-list">
+              <div class="task-item task-item-highlighted">
+                <div class="task-label">
+                  <svg class="icon icon-md icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                  <span>Enviar resumo para o cliente</span>
+                </div>
+                <span class="priority-pill priority-high">Alta</span>
+              </div>
+              <div class="task-item">
+                <div class="task-label">
+                  <svg class="icon icon-md icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                  <span>Revisar notas da semana</span>
+                </div>
+                <span class="priority-pill priority-med">Média</span>
+              </div>
+              <div class="task-item">
+                <div class="task-label">
+                  <svg class="icon icon-md icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+                  <span>Baixar backup em .zip</span>
+                </div>
+                <span class="priority-pill priority-low">Baixa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel: Inbox -->
+      <div role="tabpanel" id="panel-inbox" aria-labelledby="tab-inbox" tabindex="0" hidden class="preview-frame">
+        <div class="preview-grid-split">
+          <aside class="preview-sidebar" aria-label="Filtros do Inbox">
+            <span class="preview-sidebar-label">Filtros</span>
+            <div class="sidebar-row sidebar-row-start is-active">
+              <svg class="icon icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>
+              <span>Pendentes</span>
+            </div>
+            <div class="sidebar-row sidebar-row-start">
+              <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span>Processadas</span>
+            </div>
+            <div class="sidebar-row sidebar-row-start">
+              <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v4H3z"/><path d="M10 12h4"/></svg>
+              <span>Arquivadas</span>
+            </div>
+          </aside>
+          <div class="inbox-pane">
+            <div class="inbox-items">
+              <div class="inbox-card">
+                <div>
+                  <p class="inbox-card-text">Anotar ideia antes de esquecer</p>
+                  <span class="inbox-card-meta">Captura rápida · há 10 min</span>
+                </div>
+                <span class="inbox-card-action">Virar nota</span>
+              </div>
+              <div class="inbox-card">
+                <div>
+                  <p class="inbox-card-text">Link de referência para ler no fim de semana</p>
+                  <span class="inbox-card-meta">Compartilhado do celular · ontem</span>
+                </div>
+                <span class="inbox-card-action">Virar tarefa</span>
+              </div>
+            </div>
+            <div class="inbox-composer">
+              <span class="inbox-placeholder">Escreva uma mensagem... (Enter envia)</span>
+              <span class="inbox-send-badge" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção Editorial 1: Dor & Benefício -->
+    <section id="fluxo" class="editorial-split">
+      <div class="editorial-intro">
+        <h2 class="section-heading">Menos ferramenta para gerenciar. Mais espaço para pensar.</h2>
+        <p class="section-lead">
+          Muita gente desiste de organizar notas porque o app exige configurar extensões, bancos ou estruturas rígidas. O z-notes nasce pronto para o uso diário: rápido para capturar, calmo para ler.
+        </p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature-row">
+          <h3 class="feature-title">Captura sem atrito</h3>
+          <p class="feature-desc">Jogue pensamentos e links no Inbox em segundos e decida depois se viram nota ou tarefa.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Leitura e escrita calmas</h3>
+          <p class="feature-desc">Três colunas no desktop (pastas, lista e editor) que viram navegação direta no celular.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Busca instantânea</h3>
+          <p class="feature-desc">Encontre qualquer palavra em segundos com destaque direto do trecho encontrado.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção Editorial 2: Liberdade & Zero lock-in -->
+    <section id="liberdade" class="freedom-section">
+      <div class="freedom-card">
+        <div class="freedom-copy">
+          <h2 class="section-heading">Zero <span class="nowrap">lock-in</span>. Suas notas em texto puro.</h2>
+          <p class="section-lead">
+            Nenhum formato fechado prende você aqui. Cada nota é espelhada em um arquivo <code class="inline-code">.md</code> comum, e você pode exportar tudo em um único <code class="inline-code">.zip</code> quando quiser.
+          </p>
+          <div class="check-list">
+            <div class="check-row">
+              <svg class="icon icon-teal" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Exportação e importação em .md ou .zip</span>
+            </div>
+            <div class="check-row">
+              <svg class="icon icon-teal" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Pronto para git, rsync ou leitura direta por IA</span>
+            </div>
+            <div class="check-row">
+              <svg class="icon icon-teal" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <span>Código aberto para rodar no seu próprio servidor</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-head">
+            <span class="mono-path">data/mirror/Trabalho/plano-da-semana.md</span>
+            <span class="code-box-tag">UTF-8</span>
+          </div>
+          <pre class="code-pre">---
+id: 42
+created: 2026-11-28T09:14:00.000Z
+updated: 2026-11-30T08:00:00.000Z
+archived: false
+---
+
+# Plano da semana
+
+- [x] Fechar a proposta
+- [ ] Exportar backup mensal</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção Editorial 3: Sempre disponível (somente desktop) -->
+    <section class="pillars-section" aria-labelledby="pillars-heading">
+      <h2 id="pillars-heading" class="sr-only">Sempre disponível</h2>
+      <div class="pillar">
+        <h3 class="pillar-title">Funciona offline</h3>
+        <p class="pillar-desc">Leia e edite mesmo sem sinal. Tudo fica salvo localmente e sincroniza quando a conexão voltar.</p>
+      </div>
+      <div class="pillar">
+        <h3 class="pillar-title">Em qualquer tela</h3>
+        <p class="pillar-desc">Use no navegador, instale como PWA no celular ou use a captura rápida no desktop Linux.</p>
+      </div>
+      <div class="pillar">
+        <h3 class="pillar-title">Backup sem esforço</h3>
+        <p class="pillar-desc">Snapshots automáticos diários, semanais e mensais gerados apenas quando algo muda.</p>
+      </div>
+    </section>
+
+    <!-- Seção Editorial 4: FAQ -->
+    <section id="faq" class="faq-section">
+      <div class="faq-intro">
+        <h2 class="section-heading">Perguntas frequentes</h2>
+        <p class="faq-lead">Respostas diretas sobre privacidade, formato dos arquivos e funcionamento offline.</p>
+      </div>
+
+      <dl class="faq-list">
+        <div class="faq-item">
+          <dt class="faq-q">O z-notes prende minhas notas em um formato fechado?</dt>
+          <dd class="faq-a">Não. Cada nota é espelhada em um arquivo Markdown (.md) comum com frontmatter, e você pode exportar todo o seu acervo em .zip a qualquer momento.</dd>
+        </div>
+        <div class="faq-item">
+          <dt class="faq-q">Preciso configurar servidor ou plugins para começar?</dt>
+          <dd class="faq-a">Não. Você pode entrar direto no app hospedado com sua conta Google sem instalar nada, ou rodar via Docker no seu próprio servidor se preferir.</dd>
+        </div>
+        <div class="faq-item">
+          <dt class="faq-q">O z-notes funciona sem internet?</dt>
+          <dd class="faq-a">Sim. O cache local em IndexedDB permite ler e editar notas offline; as alterações ficam em fila e sincronizam automaticamente quando a conexão retorna.</dd>
+        </div>
+        <div class="faq-item">
+          <dt class="faq-q">Posso usar minhas notas com Git, scripts ou IA?</dt>
+          <dd class="faq-a">Sim. Como as notas são espelhadas em arquivos .md organizados por pasta, você pode versionar com Git, sincronizar com rsync ou apontar ferramentas de IA diretamente para a pasta.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- CTA Final -->
+    <section class="final-cta">
+      <h2 class="section-heading">Comece a escrever em segundos.</h2>
+      <p class="section-lead">
+        Entre com sua conta Google no app hospedado — gratuito, direto ao ponto e com seus arquivos sempre livres.
+      </p>
+      <a href="https://notes.o.ziltro.dev" class="btn-primary btn-primary-lg">
+        <svg class="icon icon-md" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>
+        </svg>
+        <span>Entrar com Google</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>z-notes · Notas simples, em texto puro</span>
+      <a href="https://github.com/guiliznas/z-notes" class="footer-link">Código aberto no GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tablist = document.querySelector('[role="tablist"]');
+      if (!tablist) return;
+      var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+
+      function activate(target, moveFocus) {
+        for (var i = 0; i < tabs.length; i++) {
+          var tab = tabs[i];
+          var selected = tab === target;
+          var panel = document.getElementById(tab.getAttribute('aria-controls'));
+          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+          tab.setAttribute('tabindex', selected ? '0' : '-1');
+          if (panel) {
+            if (selected) {
+              panel.removeAttribute('hidden');
+            } else {
+              panel.setAttribute('hidden', '');
+            }
+          }
+        }
+        if (moveFocus) target.focus();
+      }
+
+      tablist.addEventListener('click', function (e) {
+        var tab = e.target.closest('[role="tab"]');
+        if (tab) activate(tab, false);
+      });
+
+      tablist.addEventListener('keydown', function (e) {
+        var current = document.activeElement;
+        var index = tabs.indexOf(current);
+        if (index === -1) return;
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          e.preventDefault();
+          activate(next, true);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
