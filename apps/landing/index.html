@@ -160,6 +160,18 @@
 
       /* Movimento */
       --motion-state: 120ms ease-out;
+
+      /* Prévia do app (cores do app) */
+      --preview-panel: var(--surface);
+      --preview-card: var(--surface);
+      --preview-sidebar: var(--surface-container);
+
+      /* Card Zero lock-in */
+      --freedom-bg: var(--surface);
+      --freedom-border: var(--border);
+      --freedom-code-bg: var(--surface-container);
+      --freedom-inline-code-bg: var(--surface-container);
+      --freedom-check: var(--teal-icon);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -191,6 +203,14 @@
         --brand-badge-border: var(--border);
         --shadow-elevated: 0 8px 30px rgba(0, 0, 0, 0.28);
         --shadow-tab: 0 1px 2px rgba(0, 0, 0, 0.24);
+        --preview-panel: #303032;
+        --preview-card: #38383b;
+        --preview-sidebar: #28282a;
+        --freedom-bg: #28282a;
+        --freedom-border: #414144;
+        --freedom-code-bg: #1c1c1e;
+        --freedom-inline-code-bg: #2e383e;
+        --freedom-check: var(--amber-accent);
       }
     }
 
@@ -488,7 +508,7 @@
 
     .preview-frame {
       width: 100%;
-      background-color: var(--surface);
+      background-color: var(--preview-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       overflow: hidden;
@@ -512,7 +532,7 @@
     }
 
     .preview-sidebar {
-      background-color: var(--surface-container);
+      background-color: var(--preview-sidebar);
       border-right: 1px solid var(--border);
       padding: var(--gutter-md);
       display: flex;
@@ -555,6 +575,7 @@
     }
 
     .sidebar-row-label {
+      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: var(--gutter-sm);
@@ -783,11 +804,11 @@
       padding: var(--gutter-md);
       border-radius: var(--radius-default);
       border: 1px solid var(--border);
-      background-color: var(--surface);
+      background-color: var(--preview-card);
     }
 
     .task-item-highlighted {
-      background-color: var(--bg);
+      background-color: var(--preview-card);
     }
 
     .task-label {
@@ -970,8 +991,8 @@
     }
 
     .freedom-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
+      background-color: var(--freedom-bg);
+      border: 1px solid var(--freedom-border);
       border-radius: var(--radius-xl);
       padding: var(--gutter-xl);
       display: grid;
@@ -1004,9 +1025,29 @@
       gap: var(--gutter-sm);
     }
 
+    .freedom-card .inline-code {
+      background-color: var(--freedom-inline-code-bg);
+    }
+
+    .freedom-card .icon-teal {
+      color: var(--freedom-check);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .icon-line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .code-box {
-      background-color: var(--surface-container);
-      border: 1px solid var(--border);
+      background-color: var(--freedom-code-bg);
+      border: 1px solid var(--freedom-border);
       border-radius: var(--radius-lg);
       padding: var(--gutter-lg);
       display: flex;
@@ -1036,7 +1077,8 @@
       font-size: 12px;
       line-height: 20px;
       color: var(--on-surface-container);
-      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       max-width: 100%;
     }
 
@@ -1163,6 +1205,17 @@
     }
 
     /* Responsivo — tablet e mobile (320px a 767px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .editorial-split,
+      .freedom-card {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-grid-notes {
+        grid-template-columns: 4fr 5fr 6fr;
+      }
+    }
+
     @media (max-width: 767px) {
       .container {
         padding-left: var(--page-margin);
@@ -1410,21 +1463,21 @@
             </div>
             <div class="sidebar-row">
               <span class="sidebar-row-label">
-                <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v5l2 3v2H7v-2l2-3z"/><path d="M12 14v7"/></svg>
                 <span>Fixadas</span>
               </span>
               <span class="count-badge">3</span>
             </div>
             <div class="sidebar-row">
               <span class="sidebar-row-label">
-                <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
                 <span>Trabalho</span>
               </span>
               <span class="count-badge">11</span>
             </div>
             <div class="sidebar-row">
               <span class="sidebar-row-label">
-                <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+                <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
                 <span>Ideias</span>
               </span>
               <span class="count-badge">7</span>
@@ -1545,15 +1598,15 @@
           <aside class="preview-sidebar" aria-label="Filtros do Inbox">
             <span class="preview-sidebar-label">Filtros</span>
             <div class="sidebar-row sidebar-row-start is-active">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg>
+              <svg class="icon icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></svg>
               <span>Pendentes</span>
             </div>
             <div class="sidebar-row sidebar-row-start">
-              <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
               <span>Processadas</span>
             </div>
             <div class="sidebar-row sidebar-row-start">
-              <svg class="icon icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5 6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>
+              <svg class="icon icon-muted icon-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v4H3z"/><path d="M10 12h4"/></svg>
               <span>Arquivadas</span>
             </div>
           </aside>
@@ -1604,7 +1657,7 @@
           <p class="feature-desc">Três colunas no desktop (pastas, lista e editor) que viram navegação direta no celular.</p>
         </div>
         <div class="feature-row">
-          <h3 class="feature-title">Busca em milissegundos</h3>
+          <h3 class="feature-title">Busca instantânea</h3>
           <p class="feature-desc">Encontre qualquer palavra em segundos com destaque direto do trecho encontrado.</p>
         </div>
       </div>
@@ -1614,7 +1667,7 @@
     <section id="liberdade" class="freedom-section">
       <div class="freedom-card">
         <div class="freedom-copy">
-          <h2 class="section-heading">Zero lock-in. Suas notas em texto puro.</h2>
+          <h2 class="section-heading">Zero <span class="nowrap">lock-in</span>. Suas notas em texto puro.</h2>
           <p class="section-lead">
             Nenhum formato fechado prende você aqui. Cada nota é espelhada em um arquivo <code class="inline-code">.md</code> comum, e você pode exportar tudo em um único <code class="inline-code">.zip</code> quando quiser.
           </p>
@@ -1640,9 +1693,10 @@
             <span class="code-box-tag">UTF-8</span>
           </div>
           <pre class="code-pre">---
-id: note_9f3a2c
-created: 2026-11-28T09:14:00Z
-updated: 2026-11-30T08:00:00Z
+id: 42
+created: 2026-11-28T09:14:00.000Z
+updated: 2026-11-30T08:00:00.000Z
+archived: false
 ---
 
 # Plano da semana
