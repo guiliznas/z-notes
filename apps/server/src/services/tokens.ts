@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { getSessionUser } from "../auth/users.js";
 import type { AppContext, RequestContext } from "../context.js";
 import { apiTokens } from "../db/schema.js";
 import { badRequest, notFound } from "../errors.js";
@@ -93,6 +94,7 @@ export function validateApiToken(ctx: AppContext, token: string): ValidatedToken
     .get();
 
   if (!row) return null;
+  if (!getSessionUser(ctx, row.userId)) return null;
 
   // Atualiza last_used_at
   const now = Date.now();

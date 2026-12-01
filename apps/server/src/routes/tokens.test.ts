@@ -189,6 +189,47 @@ describe("tokens pessoais de captura (issue #32 / #94)", () => {
       const res2 = await tokenPost("/api/inbox", token.token, { content: "Depois da revogação" });
       expect(res2.statusCode).toBe(401);
     });
+
+    it("rejeita token da conta de teste com 401 quando testUser está desligado e não atualiza lastUsedAt", async () => {
+      const testUser = { username: "revisor", password: "senha-ficticia-de-teste" };
+      t.cfg.testUser = testUser;
+
+      const loginRes = await t.app.inject({
+        method: "POST",
+        url: "/api/auth/password",
+        payload: testUser,
+      });
+      expect(loginRes.statusCode).toBe(200);
+      const sessionToken: string = loginRes.json().token;
+
+      const createRes = await t.app.inject({
+        method: "POST",
+        url: "/api/tokens",
+        headers: { authorization: `Bearer ${sessionToken}` },
+        payload: { name: "Token da conta de teste" },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const personalToken: string = createRes.json().token;
+
+      // Desliga a conta de teste
+      t.cfg.testUser = null;
+
+      const captureRes = await tokenPost("/api/inbox", personalToken, {
+        content: "Não deve passar com testUser desligado",
+      });
+      expect(captureRes.statusCode).toBe(401);
+      expect(captureRes.json().error).toBe("unauthorized");
+
+      // Reabilita só para conferir que lastUsedAt não foi atualizado
+      t.cfg.testUser = testUser;
+      const listRes = await t.app.inject({
+        method: "GET",
+        url: "/api/tokens",
+        headers: { authorization: `Bearer ${sessionToken}` },
+      });
+      expect(listRes.statusCode).toBe(200);
+      expect(listRes.json()[0].lastUsedAt).toBeNull();
+    });
   });
 
   describe("restrição estrita de escopo (inbox:write não lê nada nem acessa outras entidades)", () => {
