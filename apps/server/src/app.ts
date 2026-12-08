@@ -19,6 +19,10 @@ import { hasMetricSamples, runMetricsJob, scheduleMetrics } from "./services/met
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 /** Teto global por IP (autosave + navegação normal ficam muito abaixo); rotas de login têm limite próprio, mais baixo. */
 const GLOBAL_RATE_LIMIT = { max: 600, timeWindow: "1 minute" };
+/** Origens do app desktop (Tauri): Linux/macOS e Windows. O web é same-origin e o mobile nativo não usa CORS. */
+const DESKTOP_ORIGINS = ["tauri://localhost", "http://tauri.localhost"];
+/** Vite dev server (`tauri dev`), que chama a API em outra porta. */
+const DEV_ORIGIN = "http://localhost:5173";
 
 export async function buildApp(cfg: AppConfig): Promise<FastifyInstance> {
   const { sqlite, db, migrated } = openDatabase(cfg.dbPath);
@@ -31,8 +35,9 @@ export async function buildApp(cfg: AppConfig): Promise<FastifyInstance> {
   const app = Fastify({ logger: cfg.isProd, bodyLimit: MAX_UPLOAD_BYTES, trustProxy: cfg.trustProxy });
 
   await app.register(cors, {
-    origin: true,
+    origin: cfg.isProd ? DESKTOP_ORIGINS : [...DESKTOP_ORIGINS, DEV_ORIGIN],
     credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
   await app.register(cookie, { secret: cfg.sessionSecret });
   await app.register(multipart, { limits: { fileSize: MAX_UPLOAD_BYTES, files: 500 } });
