@@ -67,7 +67,28 @@ export const FlatList = <T,>({ data, keyExtractor, renderItem, ListEmptyComponen
 
 export const StyleSheet = {
   create: <T extends Record<string, unknown>>(styles: T): T => styles,
+  absoluteFill: {},
 };
+
+class AnimatedValue {
+  constructor(public v: number) {}
+  interpolate() {
+    return this;
+  }
+}
+export const Animated = {
+  Value: AnimatedValue,
+  // Sem animação nos testes: o valor vai direto ao destino e o callback roda.
+  timing: (val: AnimatedValue, cfg: { toValue: number }) => ({
+    start: (cb?: (r: { finished: boolean }) => void) => {
+      val.v = cfg.toValue;
+      cb?.({ finished: true });
+    },
+  }),
+  View: ({ children, style: _s, ...rest }: { children?: ReactNode; style?: unknown } & Record<string, unknown>) =>
+    React.createElement("div", pass(rest), children),
+};
+export const Easing = { out: (f: unknown) => f, in: (f: unknown) => f, cubic: () => 0 };
 
 export const ScrollView = ({ children, ...rest }: { children?: ReactNode } & Record<string, unknown>) =>
   React.createElement("div", pass(rest), children);
