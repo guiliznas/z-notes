@@ -7,8 +7,8 @@ const cfg = JSON.parse(readFileSync(path.join(root, "app.json"), "utf8")).expo;
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 describe("identidade e safe area do app", () => {
-  it("usa a identidade amarela do z-notes no ícone adaptativo", () => {
-    expect(cfg.android.adaptiveIcon.backgroundColor).toBe("#ffc107");
+  it("usa a identidade do z-notes (#232325) no ícone adaptativo", () => {
+    expect(cfg.android.adaptiveIcon.backgroundColor).toBe("#232325");
   });
   it("todos os arquivos de ícone e splash existem", () => {
     const files = [

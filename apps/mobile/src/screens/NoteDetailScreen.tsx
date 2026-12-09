@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Markdown from "react-native-markdown-display";
 import { useNote, useTrashNote, useRestoreNote, useHardDeleteNote } from "../hooks/useNotes";
@@ -165,7 +165,10 @@ export default function NoteDetailScreen({ noteId, onBack }: Props) {
   const isEditing = editing && !note.deleted;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}
+    >
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
           <Text style={styles.backButton}>← Voltar</Text>
@@ -241,7 +244,7 @@ export default function NoteDetailScreen({ noteId, onBack }: Props) {
         onRestore={handleRestore}
         onHardDelete={handleHardDelete}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

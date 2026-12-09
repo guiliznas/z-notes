@@ -49,7 +49,7 @@ export default function NoteActionModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
       <View style={styles.overlay}>
         <View style={[styles.dialog, { paddingBottom: 20 + insets.bottom }]}>
           {pickingFolder ? (

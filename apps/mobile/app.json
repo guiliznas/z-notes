@@ -15,7 +15,7 @@
     "android": {
       "package": "com.ziltro.znotes",
       "adaptiveIcon": {
-        "backgroundColor": "#ffc107",
+        "backgroundColor": "#232325",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

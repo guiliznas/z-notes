@@ -87,7 +87,7 @@ export default function FolderDrawer({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent>
       <View style={styles.container}>
         <View style={[styles.drawer, { paddingTop: insets.top + 12, paddingBottom: insets.bottom, paddingLeft: insets.left }]}>
           <View style={styles.header}>
@@ -307,7 +307,6 @@ const styles = StyleSheet.create({
     maxWidth: 340,
     backgroundColor: "#1c1c1e",
     height: "100%",
-    paddingTop: 48,
     borderRightWidth: 0.5,
     borderRightColor: "#414144",
   },
