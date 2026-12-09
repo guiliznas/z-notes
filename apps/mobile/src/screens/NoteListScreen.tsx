@@ -7,6 +7,7 @@ import {
   RefreshControl,
   StyleSheet,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NoteMeta, SearchHit, NoteViewFilter } from "@z-notes/shared";
 import { useNotes } from "../hooks/useNotes";
 import { useSearch } from "../hooks/useSearch";
@@ -53,6 +54,7 @@ export default function NoteListScreen({
   onSelectNote,
   onCreateNote,
 }: Props) {
+  const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState("");
   const isSearching = searchQuery.trim().length > 0;
 
@@ -71,7 +73,7 @@ export default function NoteListScreen({
   const isTrash = view === "trash";
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={styles.header}>
         {onOpenDrawer && (
           <TouchableOpacity
@@ -101,6 +103,7 @@ export default function NoteListScreen({
           {searchPending && <Text style={styles.loading}>Buscando notas...</Text>}
           <FlatList
             data={searchHits ?? []}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 88 }}
             keyExtractor={(item: SearchHit) => `search-${item.note.id}`}
             renderItem={({ item }) => (
               <TouchableOpacity
@@ -137,6 +140,7 @@ export default function NoteListScreen({
           {isPending && <Text style={styles.loading}>Carregando...</Text>}
           <FlatList
             data={notes}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 88 }}
             keyExtractor={(item: NoteMeta) => String(item.id)}
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
@@ -167,7 +171,7 @@ export default function NoteListScreen({
 
       {!isTrash && (
         <TouchableOpacity
-          style={styles.fab}
+          style={[styles.fab, { bottom: 24 + insets.bottom, right: 24 + insets.right }]}
           onPress={onCreateNote}
           accessibilityLabel="Criar nota"
         >

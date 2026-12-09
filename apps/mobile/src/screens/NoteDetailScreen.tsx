@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Markdown from "react-native-markdown-display";
 import { useNote, useTrashNote, useRestoreNote, useHardDeleteNote } from "../hooks/useNotes";
 import { useUpdateNote } from "../hooks/useUpdateNote";
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function NoteDetailScreen({ noteId, onBack }: Props) {
+  const insets = useSafeAreaInsets();
   const { data: note, isPending } = useNote(noteId);
   const update = useUpdateNote();
   const trashNote = useTrashNote();
@@ -147,14 +149,14 @@ export default function NoteDetailScreen({ noteId, onBack }: Props) {
 
   if (isPending)
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
         <Text style={styles.text}>Carregando...</Text>
       </View>
     );
 
   if (!note)
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
         <Text style={styles.text}>Nota não encontrada</Text>
       </View>
     );
@@ -163,7 +165,7 @@ export default function NoteDetailScreen({ noteId, onBack }: Props) {
   const isEditing = editing && !note.deleted;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
           <Text style={styles.backButton}>← Voltar</Text>

@@ -8,6 +8,7 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FolderTreeNode, FolderWithCount, NoteViewFilter } from "@z-notes/shared";
 import { useFolders, useCreateFolder, useUpdateFolder, useDeleteFolder } from "../hooks/useFolders";
 import FolderModal from "./FolderModal";
@@ -32,6 +33,7 @@ export default function FolderDrawer({
   onSelectFolder,
   onOpenSettings,
 }: FolderDrawerProps) {
+  const insets = useSafeAreaInsets();
   const { data: folders, isPending } = useFolders();
   const createFolder = useCreateFolder();
   const updateFolder = useUpdateFolder();
@@ -87,7 +89,7 @@ export default function FolderDrawer({
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <View style={styles.container}>
-        <View style={styles.drawer}>
+        <View style={[styles.drawer, { paddingTop: insets.top + 12, paddingBottom: insets.bottom, paddingLeft: insets.left }]}>
           <View style={styles.header}>
             <Text style={styles.headerTitle}>z-notes</Text>
             <View style={styles.headerActions}>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, Modal, ScrollView, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FolderTreeNode, FolderWithCount } from "@z-notes/shared";
 import { useFolders } from "../hooks/useFolders";
 import Icon from "./Icon";
@@ -33,6 +34,7 @@ export default function NoteActionModal({
   onRestore,
   onHardDelete,
 }: NoteActionModalProps) {
+  const insets = useSafeAreaInsets();
   const [pickingFolder, setPickingFolder] = useState(false);
   const { data: folders } = useFolders();
 
@@ -49,7 +51,7 @@ export default function NoteActionModal({
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.overlay}>
-        <View style={styles.dialog}>
+        <View style={[styles.dialog, { paddingBottom: 20 + insets.bottom }]}>
           {pickingFolder ? (
             <>
               <Text style={styles.title}>Mover para Pasta</Text>

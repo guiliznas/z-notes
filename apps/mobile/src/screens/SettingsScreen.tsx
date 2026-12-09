@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PublicUser } from "@z-notes/shared";
 import {
   getBaseUrl,
@@ -29,6 +30,7 @@ export default function SettingsScreen({
   onBack,
   onLogout,
 }: SettingsScreenProps) {
+  const insets = useSafeAreaInsets();
   const [url, setUrl] = useState(getBaseUrl());
   const [savedMessage, setSavedMessage] = useState(false);
 
@@ -113,7 +115,7 @@ export default function SettingsScreen({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
           <Text style={styles.backBtn}>← Voltar</Text>
