@@ -31,6 +31,7 @@ function LocationDisplay() {
 describe("DeepLinkRouter", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     vi.clearAllMocks();
     vi.mocked(isTauriEnvironment).mockReturnValue(true);
     mockGetCurrent.mockResolvedValue(null);
@@ -125,6 +126,34 @@ describe("DeepLinkRouter", () => {
     expect(getByTestId("location").textContent).toBe("/");
     expect(getPendingCapture()?.text).toBe("Deslogado");
     expect(events).toEqual([{ text: "Deslogado" }]);
+    unsub();
+  });
+
+  it("recarregar a janela não reaplica a captura da URL inicial", async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      status: "authenticated",
+      user: { id: 1, email: "a@b.com", name: "A", avatarUrl: null, isAdmin: false },
+      refresh: vi.fn(),
+      logout: vi.fn(),
+      deleteAccount: vi.fn(),
+    });
+    mockGetCurrent.mockResolvedValue(["znotes://capture?text=Uma%20vez"]);
+    const events: Array<{ text?: string }> = [];
+    const unsub = onCaptureEvent((detail) => events.push(detail));
+
+    const mount = () =>
+      render(
+        <MemoryRouter initialEntries={["/"]}>
+          <DeepLinkRouter />
+        </MemoryRouter>,
+      );
+    const first = mount();
+    await waitFor(() => expect(events).toHaveLength(1));
+    first.unmount();
+    mount(); // simula F5: o sessionStorage persiste e a URL inicial é a mesma
+    await waitFor(() => expect(mockGetCurrent).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(events).toHaveLength(1);
     unsub();
   });
 });

@@ -108,3 +108,18 @@ describe("deepLink - dispatchCaptureEvent e onCaptureEvent", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("savePendingCapture sem texto", () => {
+  it("não sobrescreve pendência com texto", () => {
+    localStorage.clear();
+    savePendingCapture("guardar isto");
+    savePendingCapture(undefined);
+    expect(getPendingCapture()?.text).toBe("guardar isto");
+  });
+
+  it("grava normalmente quando não há pendência com texto", () => {
+    localStorage.clear();
+    savePendingCapture(undefined);
+    expect(getPendingCapture()).not.toBeNull();
+  });
+});

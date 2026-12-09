@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useInRouterContext, useNavigate, type NavigateFunction } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 import { isTauriEnvironment, setToken } from "@/api/http";
-import { parseDeepLink, savePendingCapture, dispatchCaptureEvent } from "@/lib/deepLink";
+import { parseDeepLink, savePendingCapture, dispatchCaptureEvent, consumeInitialUrls } from "@/lib/deepLink";
 
 function useDeepLinkHandler(navigate?: NavigateFunction) {
   const { status, refresh } = useAuth();
@@ -45,7 +45,7 @@ function useDeepLinkHandler(navigate?: NavigateFunction) {
 
       try {
         const initialUrls = await getCurrent();
-        if (!cancelled) {
+        if (!cancelled && initialUrls && initialUrls.length > 0 && consumeInitialUrls(initialUrls)) {
           handleUrls(initialUrls);
         }
       } catch {
