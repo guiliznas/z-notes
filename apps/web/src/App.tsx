@@ -1,3 +1,4 @@
+import { initAnalytics, trackPageView } from "@/lib/analytics";
 import { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
@@ -20,6 +21,12 @@ import { getPendingCapture } from "@/lib/deepLink";
 export function App() {
   const { status, user } = useAuth();
   const location = useLocation();
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname]);
   const navigate = useNavigate();
 
   // Se o usuário estiver deslogado e receber compartilhamento via Web Share Target
