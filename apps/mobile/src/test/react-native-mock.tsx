@@ -9,7 +9,12 @@ function pass<T extends Record<string, unknown>>(props: T): Record<string, unkno
       out["aria-label"] = v;
       continue;
     }
-    if (k === "style" || k === "numberOfLines" || k === "autoCapitalize" || k === "autoCorrect" || k === "secureTextEntry" || k === "placeholderTextColor" || k === "textAlignVertical" || k === "autoFocus" || k === "multiline" || k === "elevation" || k === "transparent" || k === "animationType" || k === "horizontal" || k === "showsHorizontalScrollIndicator" || k === "contentContainerStyle" || k === "keyboardShouldPersistTaps" || k === "returnKeyType" || k === "submitBehavior") continue;
+    if (k === "style") {
+      // Expõe o estilo achatado para os testes conferirem (ex.: safe area).
+      out["data-style"] = JSON.stringify(Object.assign({}, ...[v].flat(Infinity).filter(Boolean)));
+      continue;
+    }
+    if ( k === "numberOfLines" || k === "autoCapitalize" || k === "autoCorrect" || k === "secureTextEntry" || k === "placeholderTextColor" || k === "textAlignVertical" || k === "autoFocus" || k === "multiline" || k === "elevation" || k === "transparent" || k === "animationType" || k === "horizontal" || k === "showsHorizontalScrollIndicator" || k === "contentContainerStyle" || k === "keyboardShouldPersistTaps" || k === "returnKeyType" || k === "submitBehavior") continue;
     out[k] = v;
   }
   return out;
@@ -110,3 +115,5 @@ export const Alert = {
 };
 
 export const StatusBar = () => null;
+
+export const Platform = { OS: "android" as const, select: <T,>(o: { android?: T; default?: T }): T | undefined => o.android ?? o.default };

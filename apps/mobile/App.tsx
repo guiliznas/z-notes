@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Alert, BackHandler } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import type { NoteViewFilter, PublicUser } from "@z-notes/shared";
 import { createQueryClient } from "./src/lib/queryClient";
@@ -119,6 +120,7 @@ export default function App() {
       persistOptions={clientPersistOptions}
       onSuccess={() => client.resumePausedMutations()}
     >
+      <SafeAreaProvider>
       <StatusBar style="light" />
       {screen === "login" && <LoginScreen onAuthenticated={handleAuthenticated} />}
       {screen === "list" && (
@@ -157,6 +159,7 @@ export default function App() {
           onLogout={handleLogout}
         />
       )}
+      </SafeAreaProvider>
     </PersistQueryClientProvider>
   );
 }

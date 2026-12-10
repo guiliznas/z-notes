@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as WebBrowser from "expo-web-browser";
 import type { PublicUser } from "@z-notes/shared";
 import { authMe, authPassword } from "../api/resources";
@@ -38,6 +39,7 @@ function passwordErrorMessage(e: unknown): string {
 }
 
 export default function LoginScreen({ onAuthenticated }: Props) {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState<"google" | "password" | null>(null);
   const [serverUrl, setServerUrl] = useState(getBaseUrl());
   const [username, setUsername] = useState("");
@@ -94,7 +96,10 @@ export default function LoginScreen({ onAuthenticated }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior="padding">
+    <KeyboardAvoidingView
+      style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}
+      behavior="padding"
+    >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>z-notes</Text>
         <TextInput

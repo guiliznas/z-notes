@@ -70,6 +70,8 @@ export function parseDeepLink(rawUrl: string): ParsedDeepLink | null {
 /** Salva captura pendente para restaurar após login */
 export function savePendingCapture(text?: string): void {
   try {
+    // Uma captura sem texto não sobrescreve uma pendência que já tem texto.
+    if (!text?.trim() && getPendingCapture()?.text) return;
     const payload: PendingDesktopCapture = {
       text: text?.trim() || undefined,
       timestamp: Date.now(),
@@ -94,6 +96,20 @@ export function getPendingCapture(): PendingDesktopCapture | null {
   } catch {
     return null;
   }
+}
+
+export const HANDLED_INITIAL_URLS_KEY = "znotes_handled_initial_deeplink";
+
+/** True se a URL inicial já foi tratada nesta sessão da janela (ex.: após F5). Marca como tratada. */
+export function consumeInitialUrls(urls: string[]): boolean {
+  const key = urls.join("\n");
+  try {
+    if (sessionStorage.getItem(HANDLED_INITIAL_URLS_KEY) === key) return false;
+    sessionStorage.setItem(HANDLED_INITIAL_URLS_KEY, key);
+  } catch {
+    // sem sessionStorage: trata normalmente
+  }
+  return true;
 }
 
 export function clearPendingCapture(): void {
