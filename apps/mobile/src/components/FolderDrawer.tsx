@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,8 @@ import {
   Modal,
   Alert,
   StyleSheet,
+  Animated,
+  Easing,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { FolderTreeNode, FolderWithCount, NoteViewFilter } from "@z-notes/shared";
@@ -38,6 +40,32 @@ export default function FolderDrawer({
   const createFolder = useCreateFolder();
   const updateFolder = useUpdateFolder();
   const deleteFolder = useDeleteFolder();
+
+  // O Modal nativo com animationType="slide" sempre sobe de baixo. A gaveta
+  // anima sozinha: painel desliza da esquerda (translateX) e o fundo faz fade.
+  const [mounted, setMounted] = useState(visible);
+  const progress = useRef(new Animated.Value(visible ? 1 : 0)).current;
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 250,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: 200,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) setMounted(false);
+      });
+    }
+  }, [visible, progress]);
+  const translateX = progress.interpolate({ inputRange: [0, 1], outputRange: [-340, 0] });
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingFolder, setEditingFolder] = useState<{ id: number; name: string } | null>(null);
@@ -87,9 +115,18 @@ export default function FolderDrawer({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent>
+    <Modal visible={visible || mounted} animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.container}>
-        <View style={[styles.drawer, { paddingTop: insets.top + 12, paddingBottom: insets.bottom, paddingLeft: insets.left }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}
+        />
+        <Animated.View
+          style={[
+            styles.drawer,
+            { paddingTop: insets.top + 12, paddingBottom: insets.bottom, paddingLeft: insets.left, transform: [{ translateX }] },
+          ]}
+        >
           <View style={styles.header}>
             <Text style={styles.headerTitle}>z-notes</Text>
             <View style={styles.headerActions}>
@@ -282,7 +319,7 @@ export default function FolderDrawer({
               );
             })}
           </ScrollView>
-        </View>
+        </Animated.View>
 
         <FolderModal
           visible={modalVisible}
@@ -299,8 +336,10 @@ export default function FolderDrawer({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
     flexDirection: "row",
+  },
+  backdrop: {
+    backgroundColor: "rgba(0,0,0,0.5)",
   },
   drawer: {
     width: "82%",
