@@ -15,7 +15,7 @@
     "android": {
       "package": "com.ziltro.znotes",
       "adaptiveIcon": {
-        "backgroundColor": "#1c1c1e",
+        "backgroundColor": "#232325",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -38,6 +38,17 @@
       "eas": {
         "projectId": "56eb7816-ba27-4255-8f91-f6e0330d1bcd"
       }
-    }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1c1c1e"
+        }
+      ]
+    ]
   }
 }

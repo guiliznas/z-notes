@@ -6,10 +6,29 @@ import * as httpModule from "../api/http";
 import * as resourcesModule from "../api/resources";
 import * as storageModule from "../lib/storage";
 import { persister } from "../lib/storage";
+import { setMockInsets } from "../test/safe-area-context-mock";
 
 describe("SettingsScreen", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("soma o respiro de 16px aos insets da safe area (sem perder o padding)", () => {
+    vi.spyOn(httpModule, "getBaseUrl").mockReturnValue("http://teste.local:8787");
+    const root = (insets: Parameters<typeof setMockInsets>[0]) => {
+      setMockInsets(insets);
+      const { container, unmount } = render(
+        React.createElement(SettingsScreen, { onBack: () => {}, onLogout: () => {} }),
+      );
+      const el = container.firstChild as HTMLElement;
+      const cs = JSON.parse(el.getAttribute("data-style") ?? "{}");
+      const st = { t: cs.paddingTop, b: cs.paddingBottom, l: cs.paddingLeft, r: cs.paddingRight };
+      unmount();
+      return st;
+    };
+    expect(root({})).toEqual({ t: 16, b: 16, l: 16, r: 16 });
+    expect(root({ top: 24, bottom: 34, left: 10, right: 12 })).toEqual({ t: 40, b: 50, l: 26, r: 28 });
+    setMockInsets({});
   });
 
   it("renderiza campos de configurações e informações da conta", () => {

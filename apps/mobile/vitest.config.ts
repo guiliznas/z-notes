@@ -10,6 +10,7 @@ export default defineConfig({
       "react-native-markdown-display": path.resolve(__dirname, "src/test/react-native-markdown-display-mock.tsx"),
       "expo-secure-store": path.resolve(__dirname, "src/test/expo-secure-store-mock.ts"),
       "expo-web-browser": path.resolve(__dirname, "src/test/expo-web-browser-mock.ts"),
+      "react-native-safe-area-context": path.resolve(__dirname, "src/test/safe-area-context-mock.tsx"),
       "expo-status-bar": path.resolve(__dirname, "src/test/expo-status-bar-mock.ts"),
       "@react-native-async-storage/async-storage": path.resolve(__dirname, "src/test/async-storage-mock.ts"),
     },
