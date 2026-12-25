@@ -15,7 +15,9 @@ const PUBLIC_PATHS = ["/api/health"];
 export function registerApiRoutes(app: FastifyInstance, ctx: AppContext): void {
   app.decorateRequest("userId", null);
   app.addHook("preHandler", async (req) => {
-    const path = req.url.split("?")[0];
+    // Vale o padrão da rota que vai responder, não a URL crua: o roteador decodifica `%xx`,
+    // então `/%61pi/admin/...` chega ao handler de admin sem começar com `/api/`.
+    const path = req.routeOptions.url ?? req.url.split("?")[0];
     if (!path.startsWith("/api/")) return;
     if (path.startsWith("/api/auth/") || PUBLIC_PATHS.includes(path)) return;
     // Rotas admin: validação de papel no backend, em cada requisição (não contornável pelo front).
